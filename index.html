@@ -147,7 +147,7 @@ function pestanas(d) {
 }
 function navegar(v) {
   if (!v.trim()) return;
-  ver("vista"); ajustar(); const u = v.trim(); mandar({t: "ir", v: u.includes("://") || (u.includes(".") && !u.includes(" ")) ? u : "https://www.bing.com/search?q=" + encodeURIComponent(u)}); recordar(v); $("sug").hidden = true; $("url").value = v; ver("vista");
+  ver("vista"); ajustar(); const u = v.trim(); mandar({t: "ir", v: u.includes("://") || (u.includes(".") && !u.includes(" ")) ? u : "https://lite.duckduckgo.com/lite/?q=" + encodeURIComponent(u)}); recordar(v); $("sug").hidden = true; $("url").value = v; ver("vista");
   cargando(true); setTimeout(() => cargando(false), 1500);
 }
 $("f").onsubmit = e => { e.preventDefault(); conectar($("clave").value); };
