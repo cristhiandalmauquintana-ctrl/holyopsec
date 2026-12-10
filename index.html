@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>HolyOpSec</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600&family=Nunito+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--noche:#050f1f;--azul:#0d5ea8;--bronce:#e0a060;--texto:#eef3fa}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+body{background:radial-gradient(120% 80% at 50% 0,#123a66,var(--noche) 70%);color:var(--texto);font:16px "Nunito Sans",sans-serif;overflow:hidden}
+.pantalla{height:100%;overflow:auto;justify-content:safe center!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:20px;animation:entrar .6s cubic-bezier(.2,.8,.2,1)}
+.logo{width:min(440px,85vw);animation:flotar 6s ease-in-out infinite;filter:drop-shadow(0 14px 30px #0009)}
+h1{font:600 22px Cinzel,serif;margin:0;color:var(--bronce)}
+form{display:flex;width:min(560px,100%);background:#ffffff12;border:1px solid #ffffff30;border-radius:40px;padding:5px;transition:.3s}
+form:focus-within{border-color:var(--bronce);box-shadow:0 0 0 4px #e0a06033,0 12px 40px #0008}
+input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--texto);font:inherit;padding:10px 18px}
+button{font:700 14px "Nunito Sans",sans-serif;color:var(--texto);background:var(--azul);border:0;border-radius:30px;padding:10px 18px;cursor:pointer;transition:transform .15s,background .2s}
+button:hover{background:#1478cf;transform:translateY(-2px)}button:active{transform:scale(.95)}
+button:focus-visible{outline:2px solid var(--bronce)}
+.suave{background:#ffffff14}
+.fila{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.mal{animation:temblar .4s}
+#vista{height:100%;display:flex;flex-direction:column;animation:entrar .4s}
+nav{display:flex;gap:6px;padding:8px;align-items:center;flex-wrap:wrap;background:#07162bdd;border-bottom:1px solid #e0a06055}
+nav form{flex:1;min-width:200px;width:auto;padding:0}nav input{padding:8px 16px}nav button{padding:8px 13px}
+#lienzo{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+#v{max-width:100%;max-height:100%;cursor:pointer}
+#teclas{position:fixed;opacity:0;width:1px;height:1px;bottom:0;left:0;font-size:16px}
+#carga{position:fixed;top:0;left:0;height:3px;width:30%;background:var(--bronce);animation:correr 1s ease-in-out infinite}
+#estado{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:#0b2444;border:1px solid #e0a06077;border-radius:30px;padding:8px 18px;animation:entrar .3s;max-width:90%}
+#estado:empty{display:none}
+@keyframes entrar{from{opacity:0;translate:0 18px}}
+@keyframes flotar{50%{translate:0 -8px}}
+@keyframes temblar{25%{translate:-10px 0}75%{translate:10px 0}}
+@keyframes correr{from{left:-30%}to{left:100%}}
+
+body::before,body::after{content:"";position:fixed;width:70vmax;height:70vmax;border-radius:50%;filter:blur(80px);opacity:.45;z-index:-2;animation:aurora 18s ease-in-out infinite alternate}
+body::before{background:#0d6fd0;top:-30vmax;left:-20vmax}
+body::after{background:#b06a2c;bottom:-40vmax;right:-20vmax;animation-delay:-9s}
+@keyframes aurora{to{transform:translate(18vw,14vh) scale(1.25)}}
+#cielo{position:fixed;inset:0;z-index:-1;pointer-events:none}
+.pantalla{perspective:900px}
+.logo{transition:transform .2s ease-out}
+form,.baldosa,nav,.pestana{backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 #ffffff40,0 10px 30px #0007}
+button{background:linear-gradient(#2b8be0,#0a4a87);box-shadow:inset 0 1px 0 #ffffff66,0 4px 0 #052a4f,0 8px 16px #0006}
+button:hover{background:linear-gradient(#45a3f5,#0d5ea8);transform:translateY(-3px)}
+button:active{transform:translateY(3px);box-shadow:inset 0 2px 6px #0008}
+.suave{background:linear-gradient(#35537a,#172d4b)}
+.baldosas{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
+.baldosa{width:104px;height:96px;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:linear-gradient(145deg,#ffffff2b,#ffffff0a);animation:brotar .6s both,mecer 5s ease-in-out infinite}
+.baldosa b{font:600 28px Cinzel,serif;color:var(--bronce);text-shadow:0 3px 8px #000a}
+.baldosa:nth-child(2){animation-delay:.1s,-1s}.baldosa:nth-child(3){animation-delay:.2s,-2s}.baldosa:nth-child(4){animation-delay:.3s,-3s}
+.baldosa:hover{background:linear-gradient(145deg,#e0a06066,#0d5ea855);transform:scale(1.09)}
+.caja{position:relative;width:min(600px,100%)}.caja form{width:100%}
+#sug{position:absolute;top:calc(100% + 8px);left:0;right:0;z-index:5;background:#0b1f3bf5;border:1px solid #e0a06055;border-radius:20px;overflow:hidden;box-shadow:0 20px 40px #000a}
+#sug button{display:block;width:100%;text-align:left;border-radius:0;background:none;box-shadow:none;animation:entrar .25s both}
+#sug button:hover,#sug button:focus{background:#ffffff1c;transform:none;padding-left:28px}
+.pestana{position:fixed;top:0;left:12px;padding:9px 22px;border-radius:0 0 16px 16px;background:#ffffff18;font-weight:700;animation:entrar .5s}
+@keyframes brotar{from{opacity:0;scale:.4}}
+@keyframes mecer{50%{translate:0 -6px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<body>
+<div id="carga" hidden></div>
+<main id="candado" class="pantalla">
+  <img class="logo" src="logo.png" alt="HolyOpSec">
+  <h1>Acceso privado</h1>
+  <form id="f"><input id="clave" type="password" placeholder="Tu clave" aria-label="Clave" required><button>Entrar</button></form>
+</main>
+<main id="inicio" class="pantalla" hidden>
+  <div class="pestana">Nueva pestaña</div>
+  <img class="logo" src="logo.png" alt="HolyOpSec">
+  <div class="caja"><form id="busca"><input id="q" placeholder="Busca o escribe una dirección" aria-label="Buscar" autocomplete="off"><button>Ir</button></form><div id="sug" hidden></div></div>
+  <div class="baldosas"><button class="baldosa" data-url="youtube.com"><b>Y</b>YouTube</button><button class="baldosa" data-url="wikipedia.org"><b>W</b>Wikipedia</button><button class="baldosa" data-url="github.com"><b>G</b>GitHub</button><button class="baldosa" data-url="reddit.com"><b>R</b>Reddit</button></div>
+  <div class="fila"><button class="suave blank">Abrir en about:blank</button><button class="suave" id="salir">Olvidar mi clave</button></div>
+</main>
+<section id="vista" hidden>
+  <nav><button class="suave" id="casa">Inicio</button><button class="suave" id="atras">Atrás</button>
+  <form id="ir"><input id="url" placeholder="Busca o escribe una dirección" aria-label="Dirección"></form>
+  <button class="suave" id="grande">Pantalla completa</button><button class="suave blank">about:blank</button><button class="suave" id="borrar">Borrar datos</button></nav>
+  <div id="lienzo"><img id="v" alt="Página remota"></div>
+</section>
+<textarea id="teclas" aria-label="Teclado remoto" autocapitalize="off" autocomplete="off"></textarea>
+<div id="estado" role="status"></div>
+<script>
+const DIRECCION = "https://raw.githubusercontent.com/cristhiandalmauquintana-ctrl/holyopsec/url/server.json";
+const $ = id => document.getElementById(id);
+let ws, vieja, dentro, reloj;
+const guardada = () => { try { return localStorage.getItem("clave"); } catch { return null; } };
+const guardar = v => { try { v ? localStorage.setItem("clave", v) : localStorage.removeItem("clave"); } catch {} };
+const ver = id => ["candado", "inicio", "vista"].forEach(p => $(p).hidden = p !== id);
+const cargando = si => $("carga").hidden = !si;
+function aviso(t) { $("estado").textContent = t; clearTimeout(reloj); reloj = setTimeout(() => $("estado").textContent = "", 4000); }
+const mandar = m => ws && ws.readyState === 1 && ws.send(JSON.stringify(m));
+
+async function conectar(clave) {
+  if (ws && ws.readyState < 2) return;
+  cargando(true); dentro = false;
+  let url;
+  try {
+    const r = await fetch(DIRECCION + "?t=" + Date.now(), {cache: "no-store"});
+    url = (await r.json()).url.replace("https:", "wss:") + "/ws";
+  } catch { cargando(false); return aviso("No encuentro el servidor. Intenta en un momento."); }
+  ws = new WebSocket(url);
+  ws.onopen = () => mandar({t: "clave", v: clave});
+  ws.onmessage = e => {
+    cargando(false);
+    if (typeof e.data === "string") {
+      aviso(e.data);
+      if (e.data === "Clave incorrecta") { guardar(null); $("f").classList.add("mal"); setTimeout(() => $("f").classList.remove("mal"), 500); }
+      return;
+    }
+    if (!dentro) { dentro = true; guardar(clave); ver("inicio"); }
+    const u = URL.createObjectURL(e.data); $("v").src = u;
+    if (vieja) URL.revokeObjectURL(vieja); vieja = u;
+  };
+  ws.onclose = () => { cargando(false); if (dentro) aviso("Se cortó la conexión."); dentro = false; ver("candado"); };
+}
+function navegar(v) {
+  if (!v.trim()) return;
+  mandar({t: "ir", v}); recordar(v); $("sug").hidden = true; $("url").value = v; ver("vista");
+  cargando(true); setTimeout(() => cargando(false), 1500);
+}
+$("f").onsubmit = e => { e.preventDefault(); conectar($("clave").value); };
+$("busca").onsubmit = e => { e.preventDefault(); navegar($("q").value); };
+$("ir").onsubmit = e => { e.preventDefault(); navegar($("url").value); };
+document.querySelectorAll("[data-url]").forEach(b => b.onclick = () => navegar(b.dataset.url));
+$("casa").onclick = () => ver("inicio");
+$("atras").onclick = () => mandar({t: "atras"});
+$("borrar").onclick = () => { mandar({t: "borrar"}); aviso("Datos borrados."); };
+$("salir").onclick = () => { guardar(null); $("clave").value = ""; dentro = false; ws.close(); };
+$("grande").onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.().catch(() => aviso("Este sitio no permite pantalla completa."));
+$("v").onclick = e => {
+  const r = $("v").getBoundingClientRect(); $("teclas").focus({preventScroll: true});
+  mandar({t: "clic", x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height});
+};
+$("v").addEventListener("wheel", e => { e.preventDefault(); mandar({t: "rueda", y: e.deltaY}); }, {passive: false});
+let toque;
+$("v").addEventListener("touchstart", e => toque = e.touches[0].clientY, {passive: true});
+$("v").addEventListener("touchmove", e => { e.preventDefault(); const y = e.touches[0].clientY; if (Math.abs(toque - y) > 20) { mandar({t: "rueda", y: (toque - y) * 2}); toque = y; } }, {passive: false});
+$("teclas").onkeydown = e => { if (e.key.length > 1 && e.key !== "Unidentified" && e.key !== "Dead") { e.preventDefault(); mandar({t: "tecla", v: e.key}); } };
+$("teclas").oninput = e => { if (e.isComposing) return; for (const c of $("teclas").value) mandar({t: "tecla", v: c}); $("teclas").value = ""; };
+$("teclas").addEventListener("compositionend", () => $("teclas").oninput({}));
+document.querySelectorAll(".blank").forEach(b => b.onclick = () => {
+  const w = open("about:blank"); if (!w) return aviso("Permite las ventanas emergentes.");
+  const f = w.document.createElement("iframe"); f.src = location.href; f.allow = "fullscreen";
+  f.style = "border:0;position:fixed;inset:0;width:100%;height:100%";
+  w.document.body.append(f); ws?.close();
+});
+
+// Sugerencias: tus búsquedas de hoy y sitios conocidos
+const SITIOS = ["youtube.com","wikipedia.org","github.com","reddit.com","google.com","duckduckgo.com","discord.com","twitch.tv","translate.google.com"];
+const hoy = new Date().toDateString();
+const historial = () => { try { const h = JSON.parse(localStorage.getItem("hist")); return h.dia === hoy ? h.l : []; } catch { return []; } };
+const recordar = v => { try { localStorage.setItem("hist", JSON.stringify({dia: hoy, l: [v, ...historial().filter(x => x !== v)].slice(0, 20)})); } catch {} };
+function sugerir() {
+  const t = $("q").value.trim().toLowerCase();
+  const l = [...new Set([...historial(), ...SITIOS])].filter(x => x.toLowerCase().includes(t)).slice(0, 5);
+  $("sug").replaceChildren(...l.map((x, i) => {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = x; b.style.animationDelay = i * 40 + "ms";
+    b.onclick = () => { $("sug").hidden = true; navegar(x); }; return b; }));
+  $("sug").hidden = !l.length;
+}
+$("q").onfocus = $("q").oninput = sugerir;
+addEventListener("pointerdown", e => { if (!e.target.closest(".caja")) $("sug").hidden = true; });
+$("borrar").addEventListener("click", () => { try { localStorage.removeItem("hist"); } catch {} });
+
+// Fondo de partículas y logo que sigue al puntero
+const lienzo = document.createElement("canvas"); lienzo.id = "cielo"; document.body.append(lienzo);
+const g = lienzo.getContext("2d"), quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const puntos = Array.from({length: 55}, () => ({x: Math.random(), y: Math.random(), r: Math.random() * 2.2 + .5, v: Math.random() * .0008 + .0002}));
+function pintar(t) {
+  if (!$("vista").hidden) return requestAnimationFrame(pintar);
+  lienzo.width = innerWidth; lienzo.height = innerHeight;
+  for (const p of puntos) {
+    if (!quieto) p.y = (p.y - p.v + 1) % 1;
+    g.fillStyle = p.r > 1.8 ? "#e0a060aa" : "#9fd0ff77";
+    g.beginPath(); g.arc(p.x * innerWidth + Math.sin(t / 1500 + p.y * 9) * 14, p.y * innerHeight, p.r, 0, 7); g.fill();
+  }
+  requestAnimationFrame(pintar);
+}
+requestAnimationFrame(pintar);
+if (!quieto) addEventListener("pointermove", e => {
+  const x = e.clientX / innerWidth - .5, y = e.clientY / innerHeight - .5;
+  document.querySelectorAll(".logo").forEach(l => l.style.transform = `perspective(700px) rotateY(${x * 18}deg) rotateX(${-y * 14}deg)`);
+});
+if (guardada()) conectar(guardada());
+</script>
+</body>
+</html>
