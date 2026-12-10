@@ -7,7 +7,7 @@
 :root{--noche:#050f1f;--azul:#0d5ea8;--bronce:#e0a060;--texto:#eef3fa}
 *{box-sizing:border-box}[hidden]{display:none!important}
 html,body{margin:0;height:100%}
-body{background:radial-gradient(120% 80% at 50% 0,#123a66,var(--noche) 70%);color:var(--texto);font:16px "Nunito Sans",sans-serif;overflow:hidden}
+body{background:var(--noche);color:var(--texto);font:16px "Nunito Sans",sans-serif;overflow:hidden}
 .pantalla{height:100%;overflow:auto;justify-content:safe center!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:20px;animation:entrar .6s cubic-bezier(.2,.8,.2,1)}
 .logo{width:min(440px,85vw);animation:flotar 6s ease-in-out infinite;filter:drop-shadow(0 14px 30px #0009)}
 h1{font:600 22px Cinzel,serif;margin:0;color:var(--bronce)}
@@ -34,11 +34,6 @@ nav form{flex:1;min-width:200px;width:auto;padding:0}nav input{padding:8px 16px}
 @keyframes temblar{25%{translate:-10px 0}75%{translate:10px 0}}
 @keyframes correr{from{left:-30%}to{left:100%}}
 
-body::before,body::after{content:"";position:fixed;width:70vmax;height:70vmax;border-radius:50%;filter:blur(80px);opacity:.45;z-index:-2;animation:aurora 18s ease-in-out infinite alternate}
-body::before{background:#0d6fd0;top:-30vmax;left:-20vmax}
-body::after{background:#b06a2c;bottom:-40vmax;right:-20vmax;animation-delay:-9s}
-@keyframes aurora{to{transform:translate(18vw,14vh) scale(1.25)}}
-#cielo{position:fixed;inset:0;z-index:-1;pointer-events:none}
 .pantalla{perspective:900px}
 .logo{transition:transform .2s ease-out}
 form,.baldosa,nav,.pestana{backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 #ffffff40,0 10px 30px #0007}
@@ -59,6 +54,13 @@ button:active{transform:translateY(3px);box-shadow:inset 0 2px 6px #0008}
 @keyframes brotar{from{opacity:0;scale:.4}}
 @keyframes mecer{50%{translate:0 -6px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#tabs{display:flex;gap:2px;padding:6px 8px 0;background:#030a15}
+.tab{display:flex;align-items:center;gap:8px;max-width:220px;flex:1;padding:8px 12px;border-radius:12px 12px 0 0;background:#0b1a30;cursor:pointer;white-space:nowrap;overflow:hidden;font-size:13px;animation:entrar .25s;transition:background .2s}
+.tab span{flex:1;overflow:hidden;text-overflow:ellipsis}.tab b{padding:0 5px;border-radius:6px}.tab b:hover{background:#ffffff30}
+.tab.on{background:#132a4a;box-shadow:inset 0 2px 0 var(--bronce)}
+#mas{padding:4px 12px;box-shadow:none;background:none;align-self:center}
+nav{background:#132a4a!important;border:0!important;box-shadow:none!important}
+#lienzo{overflow:hidden;background:#fff}#v{width:100%;height:100%;max-height:none}
 </style>
 <body>
 <div id="carga" hidden></div>
@@ -75,6 +77,7 @@ button:active{transform:translateY(3px);box-shadow:inset 0 2px 6px #0008}
   <div class="fila"><button class="suave blank">Abrir en about:blank</button><button class="suave" id="salir">Olvidar mi clave</button></div>
 </main>
 <section id="vista" hidden>
+  <div id="tabs"></div>
   <nav><button class="suave" id="casa">Inicio</button><button class="suave" id="atras">Atrás</button>
   <form id="ir"><input id="url" placeholder="Busca o escribe una dirección" aria-label="Dirección"></form>
   <button class="suave" id="grande">Pantalla completa</button><button class="suave blank">about:blank</button><button class="suave" id="borrar">Borrar datos</button></nav>
@@ -106,6 +109,7 @@ async function conectar(clave) {
   ws.onmessage = e => {
     cargando(false);
     if (typeof e.data === "string") {
+      if (e.data[0] === "{") return pestanas(JSON.parse(e.data));
       aviso(e.data);
       if (e.data === "Clave incorrecta") { guardar(null); $("f").classList.add("mal"); setTimeout(() => $("f").classList.remove("mal"), 500); }
       return;
@@ -116,9 +120,28 @@ async function conectar(clave) {
   };
   ws.onclose = () => { cargando(false); if (dentro) aviso("Se cortó la conexión."); dentro = false; ver("candado"); };
 }
+function ajustar() {
+  const l = $("lienzo");
+  if (l.clientWidth) mandar({t: "tam", w: l.clientWidth, h: l.clientHeight});
+}
+addEventListener("resize", ajustar);
+function nueva() { mandar({t: "nueva"}); $("q").value = ""; ver("inicio"); }
+function pestanas(d) {
+  if (document.activeElement !== $("url")) $("url").value = d.url;
+  const lista = d.tabs.map((n, i) => {
+    const t = document.createElement("div"); t.className = "tab" + (i === d.act ? " on" : "");
+    const s = document.createElement("span"); s.textContent = n;
+    const x = document.createElement("b"); x.textContent = "×";
+    t.onclick = () => mandar({t: "ver", i});
+    x.onclick = e => { e.stopPropagation(); mandar({t: "cerrar", i}); };
+    t.append(s, x); return t;
+  });
+  const mas = document.createElement("button"); mas.id = "mas"; mas.textContent = "+"; mas.title = "Nueva pestaña"; mas.onclick = nueva;
+  $("tabs").replaceChildren(...lista, mas);
+}
 function navegar(v) {
   if (!v.trim()) return;
-  mandar({t: "ir", v}); recordar(v); $("sug").hidden = true; $("url").value = v; ver("vista");
+  ver("vista"); ajustar(); mandar({t: "ir", v}); recordar(v); $("sug").hidden = true; $("url").value = v; ver("vista");
   cargando(true); setTimeout(() => cargando(false), 1500);
 }
 $("f").onsubmit = e => { e.preventDefault(); conectar($("clave").value); };
@@ -165,21 +188,7 @@ $("q").onfocus = $("q").oninput = sugerir;
 addEventListener("pointerdown", e => { if (!e.target.closest(".caja")) $("sug").hidden = true; });
 $("borrar").addEventListener("click", () => { try { localStorage.removeItem("hist"); } catch {} });
 
-// Fondo de partículas y logo que sigue al puntero
-const lienzo = document.createElement("canvas"); lienzo.id = "cielo"; document.body.append(lienzo);
-const g = lienzo.getContext("2d"), quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const puntos = Array.from({length: 55}, () => ({x: Math.random(), y: Math.random(), r: Math.random() * 2.2 + .5, v: Math.random() * .0008 + .0002}));
-function pintar(t) {
-  if (!$("vista").hidden) return requestAnimationFrame(pintar);
-  lienzo.width = innerWidth; lienzo.height = innerHeight;
-  for (const p of puntos) {
-    if (!quieto) p.y = (p.y - p.v + 1) % 1;
-    g.fillStyle = p.r > 1.8 ? "#e0a060aa" : "#9fd0ff77";
-    g.beginPath(); g.arc(p.x * innerWidth + Math.sin(t / 1500 + p.y * 9) * 14, p.y * innerHeight, p.r, 0, 7); g.fill();
-  }
-  requestAnimationFrame(pintar);
-}
-requestAnimationFrame(pintar);
+const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
 if (!quieto) addEventListener("pointermove", e => {
   const x = e.clientX / innerWidth - .5, y = e.clientY / innerHeight - .5;
   document.querySelectorAll(".logo").forEach(l => l.style.transform = `perspective(700px) rotateY(${x * 18}deg) rotateX(${-y * 14}deg)`);
